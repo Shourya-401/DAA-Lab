@@ -77,7 +77,7 @@ int main() {
 
     cout << "Input Size\tInversions\tTime (microseconds)\n";
 
-    for (int t = 0; t < 6; t++) {
+    for (int t = 0; t < 5; t++) {
 
         int n = sizes[t];
 
