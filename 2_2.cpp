@@ -51,10 +51,9 @@ int main() {
         1000,
         10000,
         100000,
-        1000000
     };
 
-    int numberOfTests = 6;
+    int numberOfTests = 5;
 
     const int repetitions = 1000000;
 

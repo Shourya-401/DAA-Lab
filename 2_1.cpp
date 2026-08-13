@@ -1,11 +1,20 @@
-#include<bits/stdc++.h>
+#include <bits/stdc++.h>
 using namespace std;
 using namespace std::chrono;
 
-// Function to find Union and Intersection
+const int MAX = 100000;
+
+void arrgen(int a[], int b[], int n, int m) {
+
+    for (int i = 0; i < n; i++)
+        a[i] = i;
+
+    for (int i = 0; i < m; i++)
+        b[i] = i + n / 2;
+}
+
 void unionIntersection(int a[], int b[], int n, int m,
-                        int uni[], int inter[],
-                        int &u, int &in) {
+                       int uni[], int inter[], int &u, int &in) {
 
     int i = 0, j = 0;
     u = 0;
@@ -13,165 +22,73 @@ void unionIntersection(int a[], int b[], int n, int m,
 
     while (i < n && j < m) {
 
-        if (a[i] < b[j]) {
+        if (a[i] < b[j])
+            uni[u++] = a[i++];
 
-            if (u == 0 || uni[u - 1] != a[i])
-                uni[u++] = a[i];
-
-            i++;
-        }
-
-        else if (a[i] > b[j]) {
-
-            if (u == 0 || uni[u - 1] != b[j])
-                uni[u++] = b[j];
-
-            j++;
-        }
+        else if (a[i] > b[j])
+            uni[u++] = b[j++];
 
         else {
-
-            // Common element
-            if (u == 0 || uni[u - 1] != a[i])
-                uni[u++] = a[i];
-
-            if (in == 0 || inter[in - 1] != a[i])
-                inter[in++] = a[i];
-
+            uni[u++] = a[i];
+            inter[in++] = a[i];
             i++;
             j++;
         }
     }
 
-    // Remaining elements of first array
-    while (i < n) {
+    while (i < n)
+        uni[u++] = a[i++];
 
-        if (u == 0 || uni[u - 1] != a[i])
-            uni[u++] = a[i];
-
-        i++;
-    }
-
-    // Remaining elements of second array
-    while (j < m) {
-
-        if (u == 0 || uni[u - 1] != b[j])
-            uni[u++] = b[j];
-
-        j++;
-    }
+    while (j < m)
+        uni[u++] = b[j++];
 }
-
 
 int main() {
 
-    // Input sizes: 10^1, 10^2, 10^3, 10^4, 10^5
     int sizes[] = {10, 100, 1000, 10000, 100000};
 
-    int numberOfTests = 5;
+    int a[MAX], b[MAX];
+    int uni[2 * MAX], inter[MAX];
 
-
-    // File to store input size and execution time
     ofstream file("data.txt");
 
-    if (!file) {
-        cout << "Error opening data.txt";
-        return 1;
-    }
-
-    file << "# InputSize TimeMicroseconds\n";
-
-
-    cout << "Input Size\tTime (microseconds)" << endl;
-    cout << "-----------------------------------" << endl;
-
-
-    for (int t = 0; t < numberOfTests; t++) {
+    for (int t = 0; t < 5; t++) {
 
         int n = sizes[t];
         int m = sizes[t];
 
-
-        // Dynamic arrays
-        int *a = new int[n];
-        int *b = new int[m];
-
-        int *uni = new int[n + m];
-        int *inter = new int[min(n, m)];
-
-
-        // Generate sorted arrays
-        for (int i = 0; i < n; i++)
-            a[i] = 2 * i;
-
-        for (int i = 0; i < m; i++)
-            b[i] = 2 * i + 1;
-
-
         int u, in;
 
+        arrgen(a, b, n, m);
 
-        // Start timer
         auto start = high_resolution_clock::now();
 
-
-        // Run algorithm
         unionIntersection(a, b, n, m, uni, inter, u, in);
 
-
-        // Stop timer
         auto stop = high_resolution_clock::now();
 
+        auto time = duration_cast<microseconds>(stop - start);
 
-        // Calculate execution time
-        auto duration =
-            duration_cast<microseconds>(stop - start);
+        cout << n << "\t"
+             << time.count() << " microseconds\n";
 
-
-        // Display result
-        cout << n << "\t\t"
-             << duration.count() << endl;
-
-
-        // Save data for GNUPlot
-        file << n << " "
-             << duration.count() << endl;
-
-
-        // Free memory
-        delete[] a;
-        delete[] b;
-        delete[] uni;
-        delete[] inter;
+        file << n << " " << time.count() << "\n";
     }
-
 
     file.close();
 
+    ofstream plot("plot.gnu");
 
-  // GNUPlot commands
-ofstream plotFile("plot.gnu");
+    plot << "set title 'Union and Intersection - Time Complexity'\n";
+    plot << "set xlabel 'Input Size (n)'\n";
+    plot << "set ylabel 'Time (microseconds)'\n";
+    plot << "set logscale x 10\n";
+    plot << "set grid\n";
+    plot << "plot 'data.txt' with linespoints title 'Execution Time'\n";
 
-plotFile << "set title 'Union and Intersection - Time Complexity'\n";
-plotFile << "set xlabel 'Input Size (n)'\n";
-plotFile << "set ylabel 'Time (microseconds)'\n";
+    plot.close();
 
-// Logarithmic scale for X-axis
-plotFile << "set logscale x 10\n";
-
-plotFile << "set grid\n";
-
-// Plot line + data point labels
-plotFile << "plot 'data.txt' using 1:2 "
-         << "with linespoints "
-         << "title 'Execution Time', "
-         << "'data.txt' using 1:2:(sprintf('%.0f', $2)) "
-         << "with labels offset 1,1 notitle\n";
-
-plotFile.close();
-
-// Open GNUPlot
-system("gnuplot -persist plot.gnu");
+    system("gnuplot -persist plot.gnu");
 
     return 0;
 }
